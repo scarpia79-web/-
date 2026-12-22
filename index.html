@@ -3,175 +3,402 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>전자담배 매장 찾기</title>
-
-<!--
-  [1단계] 아래 68wbqgilx6 를 네이버 클라우드 플랫폼에서 발급받은 Client ID로 바꾸세요.
-  (따옴표나 공백은 지우지 말고, 글자만 바꿉니다)
--->
-<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=68wbqgilx6"></script>
-
+<title>vapemap · 내 주변 베이프샵</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- 카카오 JavaScript 키를 아래 YOUR_KAKAO_KEY 자리에 넣으세요 -->
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=YOUR_KAKAO_KEY&libraries=services&autoload=false"></script>
 <style>
-  :root {
-    --bg: #f6f7f4;
-    --panel: #ffffff;
-    --ink: #1d2a24;
-    --muted: #66736c;
-    --line: #dfe4df;
-    --accent: #1f6f55;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    display: flex;
-    flex-direction: column;
-  }
-  header {
-    padding: 14px 18px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-  }
-  header h1 { font-size: 18px; margin: 0 0 4px; }
-  header p { margin: 0; font-size: 13px; color: var(--muted); }
-  main { flex: 1; display: flex; min-height: 0; }
-  aside {
-    width: 320px;
-    background: var(--panel);
-    border-right: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .search { padding: 12px; border-bottom: 1px solid var(--line); }
-  .search input {
-    width: 100%;
-    padding: 10px 12px;
-    font-size: 15px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-  }
-  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  #list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
-  #list li {
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--line);
-    cursor: pointer;
-  }
-  #list li:hover, #list li:focus-visible { background: #eef4f0; outline: none; }
-  #list .name { font-weight: 600; font-size: 15px; }
-  #list .meta { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
-  #list .empty { padding: 16px; color: var(--muted); font-size: 14px; cursor: default; }
-  #map { flex: 1; min-width: 0; }
-  .info { padding: 10px 12px; font-size: 13px; line-height: 1.6; min-width: 190px; }
-  .info strong { font-size: 14px; }
-  .info a { color: var(--accent); }
-  @media (max-width: 720px) {
-    main { flex-direction: column-reverse; }
-    aside { width: 100%; height: 40%; border-right: none; border-top: 1px solid var(--line); }
-    #map { height: 60%; flex: none; }
-  }
+:root{--ink:#2A2540;--mute:#6D6785;--violet:#6B5F8E;--lav:#B9AED6;--rose:#D98FA6;--sage:#8FC1B0;--gold:#E3C27A;--pill:#ECE7F4}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);letter-spacing:-0.04em;line-height:1.45;background:linear-gradient(160deg,#E4DEEE 0%,#EFE8EE 55%,#F3ECE6 100%);background-attachment:fixed;min-height:100vh}
+button,select{font-family:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+a{color:var(--violet)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.shell{max-width:1180px;margin:0 auto;padding:14px 12px 40px;position:relative;z-index:1}
+.panel{background:rgba(255,255,255,.58);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.92);border-radius:32px;box-shadow:0 20px 60px rgba(90,75,130,.16);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+.logo{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:27px;letter-spacing:-0.03em;color:var(--ink)}
+.logo svg{width:26px;height:26px;color:var(--violet)}
+.logo.shake{animation:shake .6s}
+.age{border-radius:999px;padding:3px 13px;background:#fff;font-weight:700;font-size:13px;color:var(--violet);border:1.5px solid var(--lav)}
+.hero{position:relative;display:grid;grid-template-columns:1fr auto;align-items:end;padding:6px 20px 18px;background:radial-gradient(circle at 82% 18%,rgba(185,174,214,.6),transparent 52%),radial-gradient(circle at 8% 95%,rgba(217,143,166,.28),transparent 50%)}
+.kick{margin:0 0 2px;font-weight:700;font-size:14px;color:var(--violet)}
+h1{margin:0;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:clamp(46px,9vw,84px);line-height:1;letter-spacing:-0.07em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#7C6EA6,#C48CAA);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(255,255,255,.95))}
+.lead{margin:10px 0 0;font-size:15px;font-weight:500}
+.mascot{position:relative;width:clamp(120px,24vw,230px);animation:bob 3.2s ease-in-out infinite}
+.bubble{position:absolute;left:-18%;top:-6px;background:var(--ink);color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:14px;line-height:1.1;padding:8px 12px;border-radius:18px 18px 18px 4px;transform:rotate(-8deg);animation:pop .6s .5s cubic-bezier(.34,1.56,.64,1) both}
+.puffs{position:absolute;left:34%;top:-4%;width:40px;height:20px}
+.pf{position:absolute;bottom:0;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--lav);animation:puff 3.6s ease-out infinite;opacity:0}
+.glint{animation:glint 3s ease-in-out infinite}
+.spark{position:absolute;width:20px;height:20px;animation:twinkle 2.8s ease-in-out infinite}
+.body{display:grid;gap:16px;padding:6px 16px 20px;grid-template-areas:"ctrl" "map" "list"}
+.ctrl{grid-area:ctrl}.mapc{grid-area:map}.lst{grid-area:list}
+.loc{position:relative;width:100%;height:60px;border:1.5px solid #fff;border-radius:999px;background:rgba(255,255,255,.85);display:flex;align-items:center;gap:12px;padding:0 8px 0 18px;font-size:17px;font-weight:700;box-shadow:0 6px 18px rgba(90,75,130,.14);transition:transform .2s}
+.loc>svg{width:22px;height:22px;color:var(--violet)}
+.loc .t{flex:1;text-align:left}
+.loc .go{width:44px;height:44px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center}
+.loc .go svg{width:20px;height:20px}
+.loc:hover{transform:translateY(-2px) rotate(-.4deg)}
+.loc:active{transform:scale(.97)}
+.loc::after{content:"";position:absolute;inset:-2px;border-radius:999px;border:2px solid var(--lav);animation:ringout 2.2s ease-out infinite;pointer-events:none}
+.loc.on::after{display:none}
+.loc.busy .go svg{animation:spin .8s linear infinite}
+.demo{margin:8px 0 0 6px;border:0;background:none;padding:6px 4px;font-size:13px;font-weight:700;color:var(--violet);text-decoration:underline}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px}
+.chip{flex:none;height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #fff;background:rgba(255,255,255,.75);font-size:14px;font-weight:700;transition:transform .15s}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip:active{transform:scale(.9)}
+.status{margin-top:8px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.7);font-size:14px;font-weight:500;color:var(--mute)}
+.dots i{display:inline-block;width:6px;height:6px;margin-left:3px;border-radius:50%;background:var(--violet);animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.mapbox{position:relative;height:310px;border-radius:26px;overflow:hidden;border:2px solid #fff;box-shadow:0 10px 30px rgba(90,75,130,.18);background:#E7E2EE}
+#map{width:100%;height:100%}
+.zoom{position:absolute;right:10px;top:10px;z-index:10;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:14px;border:1.5px solid #fff;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:0 4px 10px rgba(90,75,130,.15)}
+.zoom button:active{transform:scale(.88)}
+.zoom svg{width:20px;height:20px}
+.radius{position:absolute;left:10px;bottom:10px;z-index:10;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;border-radius:999px;background:rgba(255,255,255,.94);font-size:13px;font-weight:700;box-shadow:0 4px 10px rgba(90,75,130,.15)}
+.radius select{height:36px;border:0;background:transparent;font-size:14px;font-weight:700}
+.cat{position:absolute;right:6px;bottom:0;z-index:9;width:92px;pointer-events:none}
+.hrt{position:absolute;width:14px;height:14px;color:var(--rose);animation:heart 3s ease-in infinite;opacity:0}
+.card{--n:0;background:rgba(255,255,255,.88);border:2px solid transparent;border-radius:22px;padding:12px;margin-bottom:10px;box-shadow:0 6px 18px rgba(90,75,130,.1);cursor:pointer;animation:pop .5s calc(var(--n)*60ms) cubic-bezier(.34,1.56,.64,1) both;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 12px 26px rgba(90,75,130,.18)}
+.card.sel{border-color:var(--lav);background:#fff}
+.main{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:start}
+.thumb{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;color:#fff}
+.thumb svg{width:34px;height:34px}
+.t0{background:linear-gradient(135deg,#B9AED6,#9C8FC2)}.t1{background:linear-gradient(135deg,#E3B5C2,#D98FA6)}.t2{background:linear-gradient(135deg,#A9D3C5,#8FC1B0)}.t3{background:linear-gradient(135deg,#E9D3A3,#D8B572)}
+.nm{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rank{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--violet);color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:13px}
+.card:hover .rank{animation:jig .5s}
+.crown{width:20px;height:14px;animation:wob 2.4s ease-in-out infinite}
+.name{font-weight:700;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--pill);color:#4F4570}
+.tag.r{background:#F6E3E8;color:#8A4A5C}
+.ln{font-size:13px;color:var(--mute);margin-top:2px}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.dist{display:flex;align-items:center;gap:3px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;color:var(--violet);white-space:nowrap}
+.dist svg{width:15px;height:15px}
+.gobtn{height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--violet);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:4px;transition:transform .15s}
+.gobtn svg{width:16px;height:16px;transition:transform .25s}
+.card.open .gobtn svg{transform:rotate(90deg)}
+.gobtn:active{transform:scale(.92)}
+.modes{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.card.open .modes{grid-template-rows:1fr}
+.modes>div{overflow:hidden;visibility:hidden;transition:visibility .35s}
+.card.open .modes>div{visibility:visible}
+.rec{margin:12px 0 8px;padding:9px 12px;border-radius:14px;background:linear-gradient(90deg,#E6F1EC,#EEE9F6);font-size:14px;font-weight:700}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:2px}
+.m{display:block;text-align:center;text-decoration:none;color:var(--ink);background:var(--pill);border-radius:14px;padding:8px 2px;font-size:12px;font-weight:500;min-height:44px;transition:transform .15s,background .15s}
+.m b{display:block;font-size:15px;color:var(--violet)}
+.m:hover{background:#E0D9EE;transform:translateY(-2px)}
+.empty{text-align:center;padding:26px 10px;border-radius:22px;background:rgba(255,255,255,.8);animation:pop .5s both}
+.kao{font-size:26px;animation:bob 2s ease-in-out infinite}
+.note{font-size:12px;color:var(--mute);text-align:center;margin:12px 0 0}
+.pw{position:relative;animation:drop .55s cubic-bezier(.34,1.56,.64,1) both}
+.pin{width:38px;height:38px;padding:0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--violet);border:3px solid #fff;box-shadow:0 4px 10px rgba(42,37,64,.3);display:grid;place-items:center;transition:transform .18s}
+.pin span{transform:rotate(45deg);font-family:'Baloo 2',sans-serif;font-weight:800;font-size:15px;color:#fff}
+.pin:hover,.pin.sel{transform:rotate(-45deg) scale(1.2)}
+.pin.sel{background:var(--rose)}
+.pw .crown{position:absolute;left:9px;top:-15px}
+.pw .bub{position:absolute;left:34px;top:-18px;white-space:nowrap;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:3px 10px;font-weight:700;font-size:13px;animation:pop .5s .6s cubic-bezier(.34,1.56,.64,1) both;pointer-events:none}
+.me{width:22px;height:22px;border-radius:50%;background:#6C8FD6;border:4px solid #fff;animation:meping 1.8s ease-out infinite}
+.stars i{position:fixed;width:22px;height:22px;z-index:0;pointer-events:none;animation:twinkle 3s ease-in-out infinite}
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(42,37,64,.55);padding:20px}
+#gate div{background:#fff;border-radius:28px;padding:28px;max-width:340px;text-align:center;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+#gate h2{margin:0 0 6px}
+#gate p{color:var(--mute);font-size:14px;margin:0 0 18px}
+.ok{border:0;height:50px;padding:0 22px;border-radius:999px;background:var(--violet);color:#fff;font-size:16px;font-weight:700}
+.cf{position:fixed;width:9px;height:9px;border-radius:3px;pointer-events:none;z-index:60;animation:fly .9s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pop{0%{transform:scale(.7) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.95}100%{transform:translate(14px,-60px) scale(1.5);opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.6) rotate(0);opacity:.5}50%{transform:scale(1.15) rotate(90deg);opacity:1}}
+@keyframes glint{0%,70%,100%{opacity:.25}80%{opacity:1}}
+@keyframes ringout{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.05,1.35);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dot{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes drop{0%{transform:translateY(-40px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes meping{0%{box-shadow:0 0 0 0 rgba(108,143,214,.5)}100%{box-shadow:0 0 0 24px rgba(108,143,214,0)}}
+@keyframes heart{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translateY(-46px) scale(1.1);opacity:0}}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes jig{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg) scale(1.2)}70%{transform:rotate(14deg) scale(1.2)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-6deg) scale(1.1)}50%{transform:rotate(5deg) scale(1.1)}80%{transform:rotate(-3deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(min-width:960px){
+ .shell{padding:22px 20px 50px}
+ .hero{padding:6px 36px 26px}
+ .top{padding:18px 36px}
+ .body{padding:8px 28px 30px;gap:18px 28px;grid-template-columns:minmax(0,500px) minmax(0,1fr);grid-template-areas:"ctrl map" "list map";grid-template-rows:auto 1fr;align-items:start}
+ .mapc{position:sticky;top:16px}
+ .mapbox{height:calc(100vh - 60px);min-height:520px;max-height:700px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-<header>
-  <h1>전자담배 매장 찾기</h1>
-  <p>성인만 이용할 수 있는 서비스입니다.</p>
-</header>
 
-<main>
-  <aside>
-    <div class="search">
-      <input id="q" type="search" placeholder="매장 이름이나 주소로 검색" aria-label="매장 검색">
+<div id="gate"><div>
+  <h2>성인 확인</h2>
+  <p>이 서비스는 만 19세 이상만 이용할 수 있어요.</p>
+  <button class="ok" id="yes">만 19세 이상입니다</button>
+</div></div>
+
+<div class="stars" aria-hidden="true">
+  <i style="left:3%;top:22%;animation-delay:0s"><svg viewBox="0 0 24 24"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#E3C27A"/></svg></i>
+  <i style="right:3%;top:48%;animation-delay:1s"><svg viewBox="0 0 24 24"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#D98FA6"/></svg></i>
+  <i style="left:6%;bottom:8%;animation-delay:2s"><svg viewBox="0 0 24 24"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#B9AED6"/></svg></i>
+</div>
+
+<main class="shell"><div class="panel">
+  <header class="top">
+    <button class="logo" id="logo" aria-label="vapemap"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>vapemap</button>
+    <span class="age">19+</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="kick">전국 어디서나!</p>
+      <h1>내 주변<br><em>베이프샵</em></h1>
+      <p class="lead">가까운 베이프샵을 쉽고 빠르게 찾아보세요!</p>
     </div>
-    <ul id="list"></ul>
-  </aside>
-  <div id="map"></div>
-</main>
+    <div class="mascot" aria-hidden="true">
+      <div class="bubble">LET'S<br>VAPE!</div>
+      <div class="puffs"><span class="pf" style="left:0;animation-delay:0s"></span><span class="pf" style="left:14px;animation-delay:1.2s"></span><span class="pf" style="left:26px;animation-delay:2.4s"></span></div>
+      <svg viewBox="0 0 200 240" width="100%">
+        <rect x="72" y="20" width="56" height="54" rx="14" fill="#3A3354"/>
+        <rect x="50" y="62" width="100" height="160" rx="30" fill="#F4F0F9" stroke="#3A3354" stroke-width="5"/>
+        <rect x="58" y="62" width="84" height="24" rx="10" fill="#B9AED6" stroke="#3A3354" stroke-width="5"/>
+        <rect x="62" y="112" width="34" height="26" rx="10" fill="#2A2540"/><rect x="104" y="112" width="34" height="26" rx="10" fill="#2A2540"/>
+        <path d="M96 124h8" stroke="#2A2540" stroke-width="5"/>
+        <path class="glint" d="M68 119h10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M84 158q16 20 32 0z" fill="#C9788F" stroke="#3A3354" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="68" cy="152" rx="8" ry="5" fill="#E8B4C0"/><ellipse cx="132" cy="152" rx="8" ry="5" fill="#E8B4C0"/>
+        <circle cx="160" cy="176" r="14" fill="#fff" stroke="#3A3354" stroke-width="4"/>
+      </svg>
+      <span class="spark" style="right:-6px;top:6px"><svg viewBox="0 0 24 24"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></span>
+    </div>
+  </section>
+
+  <div class="body">
+    <div class="ctrl">
+      <button class="loc" id="loc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg><span class="t" id="locT">현재 위치로 찾기</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <button class="demo" id="demo">위치 허용이 어렵다면 데모 위치(서울시청)로 보기</button>
+      <div class="chips" id="chips"></div>
+      <div class="status" id="status" role="status" aria-live="polite">‘현재 위치로 찾기’를 눌러 주변 매장을 확인해 보세요.</div>
+    </div>
+
+    <div class="mapc"><div class="mapbox">
+      <div id="map"></div>
+      <div class="zoom">
+        <button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button>
+        <button id="zme" aria-label="내 위치로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      </div>
+      <label class="radius">반경<select id="rad"><option value="500">500m</option><option value="1000">1km</option><option value="3000" selected>3km</option><option value="5000">5km</option><option value="10000">10km</option></select></label>
+      <div class="cat" aria-hidden="true">
+        <svg viewBox="0 0 120 100"><path d="M22 40L16 8l28 16zM98 40l6-32-28 16z" fill="#fff" stroke="#3A3354" stroke-width="4" stroke-linejoin="round"/><ellipse cx="60" cy="62" rx="42" ry="32" fill="#fff" stroke="#3A3354" stroke-width="4"/>
+          <g style="transform-origin:60px 56px;animation:blink 4s infinite"><path d="M36 56q7-9 14 0M70 56q7-9 14 0" fill="none" stroke="#3A3354" stroke-width="4" stroke-linecap="round"/></g>
+          <path d="M55 66l5 4 5-4z" fill="#D98FA6"/><path d="M52 74q8 7 16 0" fill="none" stroke="#3A3354" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="34" cy="68" rx="7" ry="4.5" fill="#E8B4C0"/><ellipse cx="86" cy="68" rx="7" ry="4.5" fill="#E8B4C0"/></svg>
+        <span class="hrt" style="left:6px;top:12px;animation-delay:0s"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg></span>
+        <span class="hrt" style="right:8px;top:6px;animation-delay:1.4s"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg></span>
+      </div>
+    </div></div>
+
+    <div class="lst">
+      <div id="list"></div>
+      <p class="note">이동 시간은 직선거리 기반 예상값이에요. 정확한 경로는 길찾기에서 확인하세요.<br>판매 상품은 매장마다 달라서 직접 문의가 필요해요. 청소년에게 판매·제공하지 않는 성인 대상 서비스입니다.</p>
+    </div>
+  </div>
+</div></main>
 
 <script>
-  /*
-    [2단계] 매장 목록입니다. 지금 들어있는 3곳은 연습용 가짜 정보예요.
-    실제 매장 정보로 바꾸려면 { } 한 덩어리를 복사해서 이어 붙이고 내용을 고치세요.
-    - lat(위도), lng(경도)는 네이버 지도에서 매장을 우클릭하면 확인할 수 있어요.
-    - 각 덩어리 끝에는 쉼표(,)를 꼭 붙이세요.
-  */
-  var stores = [
-    { name: "예시 매장 A", address: "서울 중구 세종대로 110", phone: "02-000-0001", hours: "10:00 ~ 22:00", lat: 37.5663, lng: 126.9779 },
-    { name: "예시 매장 B", address: "서울 종로구 종로 1", phone: "02-000-0002", hours: "11:00 ~ 21:00", lat: 37.5704, lng: 126.9831 },
-    { name: "예시 매장 C", address: "서울 마포구 양화로 160", phone: "02-000-0003", hours: "12:00 ~ 23:00", lat: 37.5563, lng: 126.9236 }
-  ];
+var KW = ["전자담배","베이프","액상"];
+var OK = /전자담배|베이프|vape|액상|전담|연초/i;
+var FIL = ["전체"].concat(KW);
+var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/><path d="M9 20v-5h6v5"/></svg>';
+var CROWN = '<svg class="crown" viewBox="0 0 24 16"><path d="M2 14L1 3l6 5 5-7 5 7 6-5-1 11z" fill="#E3C27A" stroke="#2A2540" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+var PINIC = '<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>';
+var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-  var map = new naver.maps.Map("map", {
-    center: new naver.maps.LatLng(37.5665, 126.9780),
-    zoom: 12
+var me=null, radius=3000, items=[], view=[], fil="전체", sel=-1, pins=[], meOv=null, map=null, ps=null, busy=false, searched=false;
+var $ = function(i){ return document.getElementById(i); };
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function distM(a,b){ var R=6371000,r=Math.PI/180,x=(b.lat-a.lat)*r,y=(b.lng-a.lng)*r;
+  var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(y/2)*Math.sin(y/2);
+  return 2*R*Math.asin(Math.sqrt(h)); }
+function fmt(m){ return m<1000?Math.round(m)+"m":(m/1000).toFixed(1)+"km"; }
+function est(d){ var r=d*1.3; return {walk:Math.max(1,Math.round(r/75)),bike:Math.max(1,Math.round(r/233)),car:Math.max(2,Math.round(r/417)+3)}; }
+function rec(t,d){
+  if(t.walk<=12) return "가까워요! 걸어서 약 "+t.walk+"분";
+  if(t.bike<=20) return "자전거로 약 "+t.bike+"분이 편해요";
+  if(d<15000) return "대중교통 또는 차량(약 "+t.car+"분)을 추천해요";
+  return "조금 멀어요. 차량(약 "+t.car+"분)이나 대중교통을 이용하세요"; }
+function link(m,s){
+  var n=function(x){ return encodeURIComponent(String(x).replace(/[,\/]/g," ")); };
+  return "https://map.kakao.com/link/by/"+m+"/"+n("내 위치")+","+me.lat+","+me.lng+"/"+n(s.name)+","+s.lat+","+s.lng; }
+function say(msg,dots){ $("status").innerHTML = esc(msg)+(dots?'<span class="dots"><i></i><i></i><i></i></span>':""); }
+function setBusy(b,msg){ busy=b; $("loc").classList.toggle("busy",b); if(msg) say(msg,b); }
+
+function burst(el){
+  if(reduce) return;
+  var r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, cols=["#D98FA6","#E3C27A","#8FC1B0","#8E82B5"];
+  for(var i=0;i<16;i++){
+    var s=document.createElement("i"), a=Math.random()*6.283, d=60+Math.random()*90;
+    s.className="cf";
+    s.style.cssText="left:"+cx+"px;top:"+cy+"px;background:"+cols[i%4]+";--x:"+(Math.cos(a)*d)+"px;--y:"+(Math.sin(a)*d-30)+"px;--r:"+(Math.random()*540-270)+"deg";
+    document.body.appendChild(s);
+    setTimeout((function(n){ return function(){ n.remove(); }; })(s),950);
+  }
+}
+
+function q(kw,page){
+  return new Promise(function(res){
+    ps.keywordSearch(kw,function(d,st){ res(st===kakao.maps.services.Status.OK?d:[]); },
+      {location:new kakao.maps.LatLng(me.lat,me.lng),radius:radius,sort:kakao.maps.services.SortBy.DISTANCE,page:page});
   });
-
-  var infoWindow = new naver.maps.InfoWindow({ anchorSkew: true });
-  var markers = [];
-
-  function infoHtml(s) {
-    return '<div class="info"><strong>' + s.name + '</strong><br>' +
-      s.address + '<br>' +
-      '영업시간 ' + s.hours + '<br>' +
-      '<a href="tel:' + s.phone + '">' + s.phone + '</a></div>';
-  }
-
-  function openInfo(i) {
-    infoWindow.setContent(infoHtml(stores[i]));
-    infoWindow.open(map, markers[i]);
-  }
-
-  // 지도에 마커 찍기
-  stores.forEach(function (s, i) {
-    var marker = new naver.maps.Marker({
-      position: new naver.maps.LatLng(s.lat, s.lng),
-      map: map,
-      title: s.name
-    });
-    naver.maps.Event.addListener(marker, "click", function () { openInfo(i); });
-    markers.push(marker);
+}
+function search(){
+  var jobs=[],tags=[];
+  KW.forEach(function(k){ [1,2].forEach(function(pg){ jobs.push(q(k,pg)); tags.push(k); }); });
+  return Promise.all(jobs).then(function(res){
+    var seen={}; items=[];
+    res.forEach(function(arr,j){ arr.forEach(function(p){
+      var s=seen[p.id];
+      if(s){ if(s.kw.indexOf(tags[j])<0) s.kw.push(tags[j]); return; }
+      if(!OK.test(p.place_name+" "+p.category_name)) return;
+      s={id:p.id,name:p.place_name,addr:p.road_address_name||p.address_name,phone:p.phone,cat:(p.category_name||"").split(" > ").pop(),
+         url:p.place_url,lat:parseFloat(p.y),lng:parseFloat(p.x),kw:[tags[j]]};
+      seen[p.id]=s; items.push(s);
+    }); });
+    items.forEach(function(s){ s.d=distM(me,s); });
+    items.sort(function(a,b){ return a.d-b.d; });
+    items=items.slice(0,30);
+    searched=true; apply(true);
   });
+}
 
-  // 왼쪽 목록 그리기 + 검색
-  var listEl = document.getElementById("list");
-  var inputEl = document.getElementById("q");
-
-  function render() {
-    var keyword = inputEl.value.trim();
-    listEl.innerHTML = "";
-    var shown = 0;
-
-    stores.forEach(function (s, i) {
-      var match = (s.name + " " + s.address).indexOf(keyword) !== -1;
-      markers[i].setMap(match ? map : null);
-      if (!match) return;
-      shown++;
-
-      var li = document.createElement("li");
-      li.tabIndex = 0;
-      li.innerHTML = '<div class="name">' + s.name + '</div>' +
-        '<div class="meta">' + s.address + '<br>' + s.phone + '</div>';
-      function go() {
-        map.setCenter(markers[i].getPosition());
-        map.setZoom(15);
-        openInfo(i);
-      }
-      li.addEventListener("click", go);
-      li.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
-      listEl.appendChild(li);
-    });
-
-    if (shown === 0) {
-      listEl.innerHTML = '<li class="empty">검색 결과가 없어요. 다른 이름이나 주소로 찾아보세요.</li>';
-    }
+function apply(fit){
+  view=items.filter(function(s){ return fil==="전체"||s.kw.indexOf(fil)>=0; });
+  sel=-1; render();
+  if(!searched) return;
+  if(view.length) say("가까운 순서로 "+view.length+"곳 찾았어요! 카드를 눌러 보세요.");
+  else say("이 반경에서는 찾지 못했어요. 반경을 넓혀 보세요.");
+  if(fit&&map){
+    if(view.length){ var b=new kakao.maps.LatLngBounds(); b.extend(new kakao.maps.LatLng(me.lat,me.lng));
+      view.slice(0,5).forEach(function(s){ b.extend(new kakao.maps.LatLng(s.lat,s.lng)); }); map.setBounds(b,60,60,60,60); }
+    else map.setLevel(6);
   }
+}
 
-  inputEl.addEventListener("input", render);
+function card(s,n){
+  var t=est(s.d);
+  var tel=s.phone?'<a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a>':'전화번호 정보 없음';
+  var go=function(m,l,v){ return '<a class="m" target="_blank" rel="noopener" href="'+esc(link(m,s))+'">'+l+'<b>'+v+'</b></a>'; };
+  return '<article class="card" style="--n:'+Math.min(n,8)+'" data-n="'+n+'">'+
+    '<div class="main"><div class="thumb t'+(n%4)+'">'+ICON+'</div>'+
+    '<div><div class="nm"><span class="rank">'+(n+1)+'</span>'+(n===0?CROWN:'')+'<b class="name">'+esc(s.name)+'</b></div>'+
+    '<div class="tags"><span class="tag">'+esc(s.cat||"전자담배")+'</span>'+(n===0?'<span class="tag r">가장 가까워요</span>':'')+'</div>'+
+    '<div class="ln">'+esc(s.addr)+'</div>'+
+    '<div class="ln">'+tel+' · <a target="_blank" rel="noopener" href="'+esc(s.url)+'">카카오맵 상세</a></div>'+
+    '<div class="ln">도보 '+t.walk+'분 · 자전거 '+t.bike+'분 · 차 '+t.car+'분</div></div>'+
+    '<div class="rt"><span class="dist">'+PINIC+fmt(s.d)+'</span><button class="gobtn" aria-expanded="false">길찾기'+ARROW+'</button></div></div>'+
+    '<div class="modes"><div><div class="rec">'+rec(t,s.d)+'</div><div class="times">'+
+    go("walk","도보",t.walk+"분")+go("bicycle","자전거",t.bike+"분")+go("car","차량",t.car+"분")+go("traffic","대중교통","경로")+
+    '</div></div></div></article>';
+}
+
+function render(){
+  $("chips").innerHTML=FIL.map(function(f){ return '<button class="chip'+(f===fil?' on':'')+'" data-f="'+f+'">'+f+'</button>'; }).join("");
+  if(!searched) $("list").innerHTML="";
+  else if(!view.length) $("list").innerHTML='<div class="empty"><div class="kao">(｡•́︿•̀｡)</div><b>근처에 매장이 없어요</b><p>지도 아래 반경을 넓혀 볼까요?</p></div>';
+  else $("list").innerHTML=view.map(card).join("");
+  drawPins();
+}
+
+function drawPins(){
+  if(!map) return;
+  pins.forEach(function(o){ o.setMap(null); });
+  pins=view.map(function(s,i){
+    var w=document.createElement("div"); w.className="pw"; w.style.animationDelay=(i*60)+"ms";
+    var b=document.createElement("button"); b.className="pin"; b.setAttribute("aria-label",s.name); b.innerHTML="<span>"+(i+1)+"</span>";
+    b.onclick=function(){ select(i,true); };
+    w.appendChild(b);
+    if(i===0){ w.insertAdjacentHTML("afterbegin",CROWN); w.insertAdjacentHTML("beforeend",'<div class="bub">여기예요!</div>'); }
+    var ov=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(s.lat,s.lng),content:w,yAnchor:1,xAnchor:0.5});
+    ov.setMap(map); return ov;
+  });
+}
+
+function select(i,sc){
+  sel=i;
+  var cs=document.querySelectorAll(".card"), ps2=document.querySelectorAll(".pin");
+  for(var k=0;k<cs.length;k++) cs[k].classList.toggle("sel",k===i);
+  for(var j=0;j<ps2.length;j++) ps2[j].classList.toggle("sel",j===i);
+  var s=view[i]; if(!s) return;
+  map.panTo(new kakao.maps.LatLng(s.lat,s.lng));
+  if(sc&&cs[i]) cs[i].scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+}
+
+function start(p,demo){
+  me=p; $("loc").classList.add("on");
+  if(meOv) meOv.setMap(null);
+  var d=document.createElement("div"); d.className="me";
+  meOv=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(p.lat,p.lng),content:d,yAnchor:.5,xAnchor:.5}); meOv.setMap(map);
+  map.setCenter(new kakao.maps.LatLng(p.lat,p.lng)); map.setLevel(5);
+  $("locT").textContent=demo?"데모 위치 기준이에요":"내 위치 기준이에요";
+  setBusy(true,"주변 매장을 찾는 중이에요");
+  search().then(function(){ setBusy(false); apply(true); burst($("loc")); })
+    .catch(function(){ setBusy(false); say("검색 중 문제가 생겼어요. 잠시 뒤 다시 눌러 주세요."); });
+}
+
+function boot(){
+  $("yes").onclick=function(){ $("gate").style.display="none"; try{ sessionStorage.setItem("adult","1"); }catch(e){} };
+  try{ if(sessionStorage.getItem("adult")==="1") $("gate").style.display="none"; }catch(e){}
+  $("logo").onclick=function(){ var l=$("logo"); l.classList.remove("shake"); void l.offsetWidth; l.classList.add("shake"); burst(l); };
   render();
+  $("loc").onclick=function(){
+    if(busy) return;
+    if(!navigator.geolocation){ say("이 브라우저는 위치 기능을 지원하지 않아요."); return; }
+    setBusy(true,"위치를 찾는 중이에요");
+    navigator.geolocation.getCurrentPosition(
+      function(p){ start({lat:p.coords.latitude,lng:p.coords.longitude},false); },
+      function(){ setBusy(false); say("위치 권한이 필요해요. 주소창 왼쪽 자물쇠에서 허용하거나 데모 위치로 볼 수 있어요."); },
+      {enableHighAccuracy:true,timeout:10000});
+  };
+  $("demo").onclick=function(){ if(!busy) start({lat:37.5663,lng:126.9779},true); };
+  $("chips").onclick=function(e){ var f=e.target.getAttribute("data-f"); if(f){ fil=f; apply(false); } };
+  $("rad").onchange=function(){ radius=parseInt(this.value,10); if(me&&!busy){ setBusy(true,"다시 찾는 중이에요"); search().then(function(){ setBusy(false); apply(true); }); } };
+  $("list").onclick=function(e){
+    if(e.target.closest("a")) return;
+    var c=e.target.closest(".card"); if(!c) return;
+    var i=parseInt(c.getAttribute("data-n"),10);
+    if(e.target.closest(".gobtn")){ var o=c.classList.toggle("open"); e.target.closest(".gobtn").setAttribute("aria-expanded",o); }
+    select(i,false);
+  };
+}
+
+if(window.kakao&&kakao.maps){
+  kakao.maps.load(function(){
+    map=new kakao.maps.Map($("map"),{center:new kakao.maps.LatLng(37.5663,126.9779),level:7});
+    ps=new kakao.maps.services.Places();
+    boot();
+    $("zi").onclick=function(){ map.setLevel(map.getLevel()-1,{animate:true}); };
+    $("zo").onclick=function(){ map.setLevel(map.getLevel()+1,{animate:true}); };
+    $("zme").onclick=function(){ if(me) map.panTo(new kakao.maps.LatLng(me.lat,me.lng)); };
+  });
+} else {
+  boot();
+  say("카카오 지도를 불러오지 못했어요. JavaScript 키와 사이트 주소 등록을 확인해 주세요.");
+}
 </script>
 </body>
 </html>
