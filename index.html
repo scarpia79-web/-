@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vapemap · 내 주변 베이프샵</title>
+<title>vapemap · 내 주변 베이프샾</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- 카카오 JavaScript 키를 아래 YOUR_KAKAO_KEY 자리에 넣으세요 -->
-<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=YOUR_KAKAO_KEY&libraries=services&autoload=false"></script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=4e4f9d79550e9f115433554b7b4daacd&libraries=services&autoload=false"></script>
 <style>
 :root{--ink:#2A2540;--mute:#6D6785;--violet:#6B5F8E;--lav:#B9AED6;--rose:#D98FA6;--sage:#8FC1B0;--gold:#E3C27A;--pill:#ECE7F4}
 *{box-sizing:border-box}
@@ -24,13 +24,13 @@ a{color:var(--violet)}
 .logo svg{width:26px;height:26px;color:var(--violet)}
 .logo.shake{animation:shake .6s}
 .age{border-radius:999px;padding:3px 13px;background:#fff;font-weight:700;font-size:13px;color:var(--violet);border:1.5px solid var(--lav)}
-.hero{position:relative;display:grid;grid-template-columns:1fr auto;align-items:end;padding:6px 20px 18px;background:radial-gradient(circle at 82% 18%,rgba(185,174,214,.6),transparent 52%),radial-gradient(circle at 8% 95%,rgba(217,143,166,.28),transparent 50%)}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;padding:6px 20px 18px;background:radial-gradient(circle at 82% 18%,rgba(185,174,214,.6),transparent 52%),radial-gradient(circle at 8% 95%,rgba(217,143,166,.28),transparent 50%)}
 .kick{margin:0 0 2px;font-weight:700;font-size:14px;color:var(--violet)}
-h1{margin:0;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:clamp(46px,9vw,84px);line-height:1;letter-spacing:-0.07em}
-h1 em{font-style:normal;background:linear-gradient(90deg,#7C6EA6,#C48CAA);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(255,255,255,.95))}
+h1{margin:0;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:clamp(42px,9vw,84px);line-height:1.08;letter-spacing:-0.07em}
+h1 em{font-style:normal;display:inline-block;padding:0 .14em .12em 0;background:linear-gradient(90deg,#7C6EA6,#C48CAA);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(255,255,255,.95))}
 .lead{margin:10px 0 0;font-size:15px;font-weight:500}
 .mascot{position:relative;width:clamp(120px,24vw,230px);animation:bob 3.2s ease-in-out infinite}
-.bubble{position:absolute;left:-18%;top:-6px;background:var(--ink);color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:14px;line-height:1.1;padding:8px 12px;border-radius:18px 18px 18px 4px;transform:rotate(-8deg);animation:pop .6s .5s cubic-bezier(.34,1.56,.64,1) both}
+.bubble{position:absolute;left:-4%;top:-14px;z-index:2;background:var(--ink);color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:14px;line-height:1.1;padding:8px 12px;border-radius:18px 18px 18px 4px;transform:rotate(-8deg);animation:pop .6s .5s cubic-bezier(.34,1.56,.64,1) both}
 .puffs{position:absolute;left:34%;top:-4%;width:40px;height:20px}
 .pf{position:absolute;bottom:0;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--lav);animation:puff 3.6s ease-out infinite;opacity:0}
 .glint{animation:glint 3s ease-in-out infinite}
@@ -165,8 +165,8 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#7C6EA6,#C48CAA);-webki
   <section class="hero">
     <div>
       <p class="kick">전국 어디서나!</p>
-      <h1>내 주변<br><em>베이프샵</em></h1>
-      <p class="lead">가까운 베이프샵을 쉽고 빠르게 찾아보세요!</p>
+      <h1>내 주변<br><em>베이프샾</em></h1>
+      <p class="lead">가까운 베이프샾을 쉽고 빠르게 찾아보세요!</p>
     </div>
     <div class="mascot" aria-hidden="true">
       <div class="bubble">LET'S<br>VAPE!</div>
@@ -343,12 +343,13 @@ function select(i,sc){
   var cs=document.querySelectorAll(".card"), ps2=document.querySelectorAll(".pin");
   for(var k=0;k<cs.length;k++) cs[k].classList.toggle("sel",k===i);
   for(var j=0;j<ps2.length;j++) ps2[j].classList.toggle("sel",j===i);
-  var s=view[i]; if(!s) return;
+  var s=view[i]; if(!s||!map) return;
   map.panTo(new kakao.maps.LatLng(s.lat,s.lng));
   if(sc&&cs[i]) cs[i].scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
 }
 
 function start(p,demo){
+  if(!map){ say("카카오 지도 키를 넣으면 실제 주변 매장을 찾을 수 있어요."); return; }
   me=p; $("loc").classList.add("on");
   if(meOv) meOv.setMap(null);
   var d=document.createElement("div"); d.className="me";
@@ -397,7 +398,15 @@ if(window.kakao&&kakao.maps){
   });
 } else {
   boot();
-  say("카카오 지도를 불러오지 못했어요. JavaScript 키와 사이트 주소 등록을 확인해 주세요.");
+  me={lat:37.5663,lng:126.9779};
+  items=[
+   {id:"1",name:"예시 매장 A",addr:"서울 중구 세종대로 110",phone:"02-000-0001",cat:"전자담배",url:"#",lat:37.5666,lng:126.9784,kw:["전자담배","액상"],d:120},
+   {id:"2",name:"예시 매장 B",addr:"서울 종로구 종로 1",phone:"02-000-0002",cat:"전자담배",url:"#",lat:37.5704,lng:126.9831,kw:["베이프","액상"],d:340},
+   {id:"3",name:"예시 매장 C",addr:"서울 용산구 한강대로 405",phone:"",cat:"전자담배",url:"#",lat:37.5547,lng:126.9707,kw:["전자담배"],d:520},
+   {id:"4",name:"예시 매장 D",addr:"서울 마포구 양화로 160",phone:"02-000-0004",cat:"전자담배",url:"#",lat:37.5563,lng:126.9236,kw:["베이프"],d:4200}
+  ];
+  searched=true; apply(false);
+  say("미리보기용 예시 매장이에요. 카카오 지도 키를 넣으면 실제 내 주변 매장이 나와요.");
 }
 </script>
 </body>
