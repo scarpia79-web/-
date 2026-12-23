@@ -67,6 +67,7 @@ h1 em{font-style:normal;display:inline-block;padding:0 .14em .12em 0;background:
 .radius{position:absolute;left:10px;bottom:10px;z-index:10;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;border-radius:999px;background:rgba(255,255,255,.94);font-size:13px;font-weight:700;box-shadow:0 4px 10px rgba(90,75,130,.15)}
 .radius select{height:36px;border:0;background:transparent;font-size:14px;font-weight:700}
 .cat{position:absolute;right:6px;bottom:0;z-index:9;width:92px;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;max-width:92vw;background:var(--ink);color:#fff;padding:12px 18px;border-radius:16px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(42,37,64,.35);animation:toastin .3s ease both}
 .rsw{position:absolute;top:10px;left:0;right:0;z-index:10;display:flex;justify-content:center;pointer-events:none}
 .rsw[hidden]{display:none}
 .rs{pointer-events:auto;height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;box-shadow:0 6px 16px rgba(42,37,64,.3);animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
@@ -129,6 +130,7 @@ h1 em{font-style:normal;display:inline-block;padding:0 .14em .12em 0;background:
 .ok{border:0;height:50px;padding:0 22px;border-radius:999px;background:var(--violet);color:#fff;font-size:16px;font-weight:700}
 .cf{position:fixed;width:9px;height:9px;border-radius:3px;pointer-events:none;z-index:60;animation:fly .9s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes pop{0%{transform:scale(.7) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes toastin{0%{transform:translate(-50%,14px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.95}100%{transform:translate(14px,-60px) scale(1.5);opacity:0}}
 @keyframes twinkle{0%,100%{transform:scale(.6) rotate(0);opacity:.5}50%{transform:scale(1.15) rotate(90deg);opacity:1}}
@@ -369,13 +371,19 @@ function select(i,sc){
   if(sc&&cs[i]) cs[i].scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
 }
 
+var toastT=null;
+function toast(m){
+  var o=document.getElementById("toast"); if(o) o.remove();
+  var t=document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); t.textContent=m;
+  document.body.appendChild(t); clearTimeout(toastT); toastT=setTimeout(function(){ t.remove(); },4200);
+}
 function naviGo(s){
   if(!s) return;
-  if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ say("카카오내비는 휴대폰에서만 열려요. 휴대폰으로 접속해서 눌러 주세요."); return; }
+  if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ toast("카카오내비는 휴대폰에서만 열려요. 대신 카카오맵 차량 길찾기를 열어 드릴게요."); window.open(link("car",s),"_blank","noopener"); return; }
   try{
     if(window.Kakao&&!Kakao.isInitialized()) Kakao.init("4e4f9d79550e9f115433554b7b4daacd");
     Kakao.Navi.share({name:s.name,x:s.lng,y:s.lat,coordType:"wgs84"});
-  }catch(err){ say("카카오내비를 열지 못했어요. 카카오내비 앱이 설치되어 있는지 확인해 주세요."); }
+  }catch(err){ toast("카카오내비를 열지 못했어요. 카카오내비 앱이 설치되어 있는지 확인해 주세요."); }
 }
 function start(p,demo){
   if(!map){ say("카카오 지도 키를 넣으면 실제 주변 매장을 찾을 수 있어요."); return; }
