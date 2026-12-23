@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- 카카오 JavaScript 키를 아래 YOUR_KAKAO_KEY 자리에 넣으세요 -->
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=4e4f9d79550e9f115433554b7b4daacd&libraries=services&autoload=false"></script>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>
 <style>
 :root{--ink:#2A2540;--mute:#6D6785;--violet:#6B5F8E;--lav:#B9AED6;--rose:#D98FA6;--sage:#8FC1B0;--gold:#E3C27A;--pill:#ECE7F4}
 *{box-sizing:border-box}
@@ -100,8 +101,13 @@ h1 em{font-style:normal;display:inline-block;padding:0 .14em .12em 0;background:
 .modes>div{overflow:hidden;visibility:hidden;transition:visibility .35s}
 .card.open .modes>div{visibility:visible}
 .rec{margin:12px 0 8px;padding:9px 12px;border-radius:14px;background:linear-gradient(90deg,#E6F1EC,#EEE9F6);font-size:14px;font-weight:700}
-.times{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:2px}
-.m{display:block;text-align:center;text-decoration:none;color:var(--ink);background:var(--pill);border-radius:14px;padding:8px 2px;font-size:12px;font-weight:500;min-height:44px;transition:transform .15s,background .15s}
+.times{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding-bottom:2px}
+.m{grid-column:span 2;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;text-align:center;text-decoration:none;color:var(--ink);background:var(--pill);border:0;border-radius:16px;padding:10px 2px 9px;font-size:12px;font-weight:700;min-height:44px;cursor:pointer;transition:transform .15s,background .15s}
+.m:nth-child(n+4){grid-column:span 3}
+.ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin-bottom:2px}
+.ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c1{background:#6FA896}.c2{background:#D3A64F}.c3{background:#CF7C98}.c4{background:#7C9CD0}.c5{background:#6B5F8E}
+.m:hover .ic{animation:jig .5s}
 .m b{display:block;font-size:15px;color:var(--violet)}
 .m:hover{background:#E0D9EE;transform:translateY(-2px)}
 .empty{text-align:center;padding:26px 10px;border-radius:22px;background:rgba(255,255,255,.8);animation:pop .5s both}
@@ -227,6 +233,13 @@ h1 em{font-style:normal;display:inline-block;padding:0 .14em .12em 0;background:
 </div></main>
 
 <script>
+var IC={
+ walk:'<svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M12 8.5l-2.5 3.5M12 8.5l3 3 3 .5M12 8.5L11 15l-3 6M11 15l3.5 2.5L15 22"/></svg>',
+ bicycle:'<svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l3 7M9 7h3"/></svg>',
+ car:'<svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4M4 16h16M4 16v2.5M20 16v2.5M6 12h12"/><circle cx="8" cy="16" r="1.2"/><circle cx="16" cy="16" r="1.2"/></svg>',
+ traffic:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/><circle cx="8.5" cy="14" r=".8"/><circle cx="15.5" cy="14" r=".8"/></svg>',
+ navi:'<svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg>'
+};
 var KW = ["전자담배","베이프","액상"];
 var OK = /전자담배|베이프|vape|액상|전담|연초/i;
 var FIL = ["전체"].concat(KW);
@@ -310,7 +323,7 @@ function apply(fit){
 function card(s,n){
   var t=est(s.d);
   var tel=s.phone?'<a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a>':'전화번호 정보 없음';
-  var go=function(m,l,v){ return '<a class="m" target="_blank" rel="noopener" href="'+esc(link(m,s))+'">'+l+'<b>'+v+'</b></a>'; };
+  var go=function(m,l,v,c){ return '<a class="m" target="_blank" rel="noopener" href="'+esc(link(m,s))+'"><span class="ic c'+c+'">'+IC[m]+'</span>'+l+'<b>'+v+'</b></a>'; };
   return '<article class="card" style="--n:'+Math.min(n,8)+'" data-n="'+n+'">'+
     '<div class="main"><div class="thumb t'+(n%4)+'">'+ICON+'</div>'+
     '<div><div class="nm"><span class="rank">'+(n+1)+'</span>'+(n===0?CROWN:'')+'<b class="name">'+esc(s.name)+'</b></div>'+
@@ -320,7 +333,7 @@ function card(s,n){
     '<div class="ln">도보 '+t.walk+'분 · 자전거 '+t.bike+'분 · 차 '+t.car+'분</div></div>'+
     '<div class="rt"><span class="dist">'+PINIC+fmt(s.d)+'</span><button class="gobtn" aria-expanded="false">길찾기'+ARROW+'</button></div></div>'+
     '<div class="modes"><div><div class="rec">'+rec(t,s.d)+'</div><div class="times">'+
-    go("walk","도보",t.walk+"분")+go("bicycle","자전거",t.bike+"분")+go("car","차량",t.car+"분")+go("traffic","대중교통","경로")+
+    go("walk","도보",t.walk+"분",1)+go("bicycle","자전거",t.bike+"분",2)+go("car","차량",t.car+"분",3)+go("traffic","대중교통","경로",4)+'<button type="button" class="m navi"><span class="ic c5">'+IC.navi+'</span>카카오내비<b>목적지 설정</b></button>'+
     '</div></div></div></article>';
 }
 
@@ -356,6 +369,14 @@ function select(i,sc){
   if(sc&&cs[i]) cs[i].scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
 }
 
+function naviGo(s){
+  if(!s) return;
+  if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ say("카카오내비는 휴대폰에서만 열려요. 휴대폰으로 접속해서 눌러 주세요."); return; }
+  try{
+    if(window.Kakao&&!Kakao.isInitialized()) Kakao.init("4e4f9d79550e9f115433554b7b4daacd");
+    Kakao.Navi.share({name:s.name,x:s.lng,y:s.lat,coordType:"wgs84"});
+  }catch(err){ say("카카오내비를 열지 못했어요. 카카오내비 앱이 설치되어 있는지 확인해 주세요."); }
+}
 function start(p,demo){
   if(!map){ say("카카오 지도 키를 넣으면 실제 주변 매장을 찾을 수 있어요."); return; }
   me=p; sp=p; lastProg=Date.now(); $("rsw").hidden=true; $("loc").classList.add("on");
@@ -388,6 +409,8 @@ function boot(){
   $("rad").onchange=function(){ radius=parseInt(this.value,10); if(me&&!busy){ setBusy(true,"다시 찾는 중이에요"); search().then(function(){ setBusy(false); apply(true); }); } };
   $("list").onclick=function(e){
     if(e.target.closest("a")) return;
+    var nv=e.target.closest(".navi");
+    if(nv){ naviGo(view[parseInt(nv.closest(".card").getAttribute("data-n"),10)]); return; }
     var c=e.target.closest(".card"); if(!c) return;
     var i=parseInt(c.getAttribute("data-n"),10);
     if(e.target.closest(".gobtn")){ var o=c.classList.toggle("open"); e.target.closest(".gobtn").setAttribute("aria-expanded",o); }
